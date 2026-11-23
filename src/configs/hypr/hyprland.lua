@@ -52,7 +52,9 @@ do
 end
 if not docked then os.remove(laptopOnFlag) end
 
-hl.monitor({ output = "desc:" .. dockedDesc, mode = "preferred", position = "0x0", scale = 1 })
+-- Scale 1.25 (2048x1152 logical): at 1 the ASUS matches the laptop's physical
+-- pixel size, but sits farther away, so everything reads too small.
+hl.monitor({ output = "desc:" .. dockedDesc, mode = "preferred", position = "0x0", scale = 1.25 })
 if docked and not fileExists(laptopOnFlag) then
   hl.monitor({ output = "eDP-1", disabled = true })
 else
