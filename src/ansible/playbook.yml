@@ -145,6 +145,12 @@
         src: "{{ playbook_dir }}/../configs/kitty/"
         dest: "{{ ansible_facts['user_dir'] }}/.config/kitty/"
 
+    - name: Copy custom xkb layouts
+      tags: [hyprland]
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../configs/xkb/"
+        dest: "{{ ansible_facts['user_dir'] }}/.config/xkb/"
+
     - name: Copy wofi config and themes
       tags: [hyprland]
       ansible.builtin.copy:

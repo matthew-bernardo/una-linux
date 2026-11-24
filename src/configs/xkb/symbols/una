@@ -1,0 +1,11 @@
+// Custom layouts for una. libxkbcommon picks these up from ~/.config/xkb.
+
+// Lofree Flow84 (US ANSI): US Mac, but Option+[ is a dead umlaut like the
+// laptop's UK Mac layout, so the same muscle memory works on both keyboards.
+partial alphanumeric_keys
+xkb_symbols "lofree" {
+    include "us(mac)"
+    name[Group1] = "English (US, Mac, una Lofree)";
+
+    key <AD11> { [ bracketleft, braceleft, dead_diaeresis, dead_abovering ] };
+};

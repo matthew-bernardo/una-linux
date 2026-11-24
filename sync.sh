@@ -111,6 +111,7 @@ declare -A DIR_MAP=(
   [hypr]="${HOME}/.config/hypr"
   [kitty]="${HOME}/.config/kitty"
   [wofi]="${HOME}/.config/wofi"
+  [xkb]="${HOME}/.config/xkb"
   [xdg-desktop-portal]="${HOME}/.config/xdg-desktop-portal"
 )
 

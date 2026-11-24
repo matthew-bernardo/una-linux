@@ -292,6 +292,17 @@ hl.device({
   sensitivity = -0.5,
 })
 
+-- Lofree Flow84 is a US ANSI board, not the laptop's UK Mac layout.
+-- una(lofree), from ~/.config/xkb/symbols/una: US Mac (backtick left of 1)
+-- with Option+[ as a dead umlaut, same as the laptop.
+-- The key right of space sends Super_R, not Alt, so make it the Option key.
+hl.device({
+  name = "flow84-l@lofree",
+  kb_layout = "una",
+  kb_variant = "lofree",
+  kb_options = "lv3:rwin_switch",
+})
+
 ---------------------
 ---- KEYBINDINGS ----
 ---------------------
