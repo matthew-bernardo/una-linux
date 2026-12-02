@@ -119,6 +119,13 @@
         dest: "{{ ansible_facts['user_dir'] }}/.config/una/bin/una-bt-battery"
         mode: "0755"
 
+    - name: Copy lock wrapper (logs hyprlock, relaunches it if it crashes)
+      tags: [hyprland]
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../configs/una/una-lock"
+        dest: "{{ ansible_facts['user_dir'] }}/.config/una/bin/una-lock"
+        mode: "0755"
+
     - name: Copy Bluetooth HID battery provider unit
       tags: [hyprland]
       ansible.builtin.copy:

@@ -1,0 +1,32 @@
+#!/usr/bin/bash
+# Lock the screen with hyprlock, keep its output, and bring it back if it dies.
+#
+# Installed by una to ~/.config/una/bin/una-lock; hypridle's lock_cmd runs it.
+# hyprlock exits 0 only after a successful unlock. Any other exit (a crash,
+# often when a monitor goes away during resume) leaves Hyprland showing
+# "lockscreen app died". The session stays locked, and
+# misc.allow_session_lock_restore lets a new hyprlock take over, so relaunch
+# it a few times. Output goes to ~/.local/state/una/hyprlock.log so the next
+# crash leaves a trace.
+
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/una/hyprlock.log"
+mkdir -p "$(dirname "$LOG")"
+
+# Keep the log small: last 2000 lines from earlier runs.
+if [[ -f "$LOG" ]]; then
+  tail -n 2000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
+fi
+
+pidof hyprlock >/dev/null && exit 0
+
+for attempt in 1 2 3 4 5; do
+  echo "== $(date -Is) hyprlock start (attempt $attempt)" >> "$LOG"
+  hyprlock "$@" >> "$LOG" 2>&1
+  rc=$?
+  echo "== $(date -Is) hyprlock exit $rc" >> "$LOG"
+  [[ $rc -eq 0 ]] && exit 0
+  sleep 1
+done
+
+echo "== $(date -Is) giving up after $attempt attempts" >> "$LOG"
+exit 1
