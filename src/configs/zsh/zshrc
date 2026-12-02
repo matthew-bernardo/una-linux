@@ -29,3 +29,8 @@ export EDITOR="vim"
 export PREFERRED_IDE="${PREFERRED_IDE:-cursor}"
 
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
+
+# Disable PackageKit command-not-found lookup (it hangs on unknown commands)
+unfunction command_not_found_handler command_not_found_handle 2>/dev/null
+
+alias vsuna="code ~/.una/una-linux"
