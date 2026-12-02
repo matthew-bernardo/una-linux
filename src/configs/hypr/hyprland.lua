@@ -319,7 +319,8 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(startPanel .. " restart"))
-hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("hyprlock"))
+-- Through hypridle's lock_cmd (una-lock), so manual locks also log and recover
+hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("loginctl lock-session"))
 -- Docked mode: toggle the laptop screen while the ASUS is connected
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd(
   [[sh -c 'f="${XDG_RUNTIME_DIR:-/tmp}/una-laptop-screen-on"; if [ -e "$f" ]; then rm "$f"; else touch "$f"; fi; hyprctl reload']]))
