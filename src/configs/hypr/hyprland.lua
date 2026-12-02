@@ -6,7 +6,10 @@
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Monitors/
--- hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+-- Catch-all for any monitor without its own rule (e.g. an unknown external
+-- screen): native resolution, placed next to the others, scale picked from
+-- its DPI. The named eDP-1 and ASUS rules below are more specific and win.
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 -- hl.monitor({ output = "", mode = "4096x2160@60", position = "auto", scale = 2 })
 -- hl.monitor({ output = "HDMI-A-2", mode = "4096x2160@60", position = "auto", scale = 2 })
 
