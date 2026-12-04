@@ -373,6 +373,26 @@
         allowerasing: true
         update_cache: true
 
+    # Microsoft ships aarch64 RPMs in this repo (needed for Asahi).
+    - name: Import Microsoft package signing key
+      tags: [packages]
+      become: true
+      ansible.builtin.rpm_key:
+        state: present
+        key: https://packages.microsoft.com/keys/microsoft.asc
+
+    - name: Add Visual Studio Code yum repository
+      tags: [packages]
+      become: true
+      ansible.builtin.yum_repository:
+        name: code
+        description: Visual Studio Code
+        baseurl: https://packages.microsoft.com/yumrepos/vscode
+        enabled: true
+        gpgcheck: true
+        gpgkey: https://packages.microsoft.com/keys/microsoft.asc
+        file: vscode
+
     - name: Install user packages
       tags: [packages]
       become: true

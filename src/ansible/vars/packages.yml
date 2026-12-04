@@ -6,6 +6,7 @@ user_packages:
   - ffmpeg
   - vim-enhanced
   - neovim
+  - code # Microsoft VS Code; needs the vscode yum repo in playbook.yml
   - jq
   - wl-clipboard
   - grim
