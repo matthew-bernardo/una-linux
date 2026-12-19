@@ -1,0 +1,8 @@
+# Installed by una (install_displaylink) to /etc/udev/rules.d/.
+#
+# Lets the logged-in user talk DDC/CI to monitors on a DisplayLink dock
+# (una-brightness sets their brightness with ddcutil). ddcutil's own
+# 60-ddcutil-i2c.rules only covers I2C buses of PCI graphics cards, and evdi
+# is a platform device, so its bus stays root-only without this.
+# Must sort before 73-seat-late.rules, which applies the uaccess tag.
+SUBSYSTEM=="i2c-dev", ATTR{name}=="DisplayLink I2C Adapter", TAG+="uaccess"

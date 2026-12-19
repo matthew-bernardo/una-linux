@@ -58,6 +58,7 @@
           - wofi
           - chromium
           - brightnessctl
+          - ddcutil
           - playerctl
           - wireplumber
           - adwaita-cursor-theme
@@ -124,6 +125,13 @@
       ansible.builtin.copy:
         src: "{{ playbook_dir }}/../configs/una/una-lock"
         dest: "{{ ansible_facts['user_dir'] }}/.config/una/bin/una-lock"
+        mode: "0755"
+
+    - name: Copy brightness script (laptop screen or external monitor via DDC/CI)
+      tags: [hyprland]
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../configs/una/una-brightness"
+        dest: "{{ ansible_facts['user_dir'] }}/.config/una/bin/una-brightness"
         mode: "0755"
 
     - name: Copy Bluetooth HID battery provider unit

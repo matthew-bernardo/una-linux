@@ -142,6 +142,7 @@ fi
 # --- service, udev, hooks -----------------------------------------------
 run_root install -m 644 "${CONFIGS}/displaylink-driver.service" /etc/systemd/system/displaylink-driver.service
 run_root install -m 644 "${CONFIGS}/99-displaylink.rules" /etc/udev/rules.d/99-displaylink.rules
+run_root install -m 644 "${CONFIGS}/70-una-displaylink-ddc.rules" /etc/udev/rules.d/70-una-displaylink-ddc.rules
 run_root install -m 755 "${CONFIGS}/una-evdi-kernel" /usr/local/sbin/una-evdi-kernel
 run_root install -d -m 755 /etc/kernel/install.d
 run_root install -m 755 "${CONFIGS}/99-una-evdi.install" /etc/kernel/install.d/99-una-evdi.install
@@ -151,6 +152,7 @@ run_root install -d -m 755 /var/log/displaylink /var/lib/una/displaylink/failed 
 if command -v restorecon >/dev/null 2>&1; then
   run_root restorecon -R "${LIBEXEC}" /usr/src/evdi-"${EVDI_SRC_VERSION}" \
     /etc/systemd/system/displaylink-driver.service /etc/udev/rules.d/99-displaylink.rules \
+    /etc/udev/rules.d/70-una-displaylink-ddc.rules \
     /usr/local/sbin/una-evdi-kernel /etc/kernel/install.d/99-una-evdi.install \
     /usr/lib/systemd/system-sleep/una-displaylink /var/log/displaylink /var/lib/una
 fi

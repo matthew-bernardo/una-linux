@@ -1,0 +1,36 @@
+#!/usr/bin/bash
+# Change the brightness of the focused monitor: una-brightness up|down
+#
+# Installed by una to ~/.config/una/bin/una-brightness; the brightness keys
+# run it. The laptop screen (eDP-*) goes through brightnessctl. An external
+# monitor goes through DDC/CI with ddcutil, on the I2C bus its DRM connector
+# links to (/sys/class/drm/card*-<name>/ddc). For DisplayLink docks, the
+# 70-una-displaylink-ddc.rules udev rule makes that bus usable without root.
+
+STEP=5
+
+case "$1" in
+  up) sign="+" ;;
+  down) sign="-" ;;
+  *) echo "usage: una-brightness up|down" >&2; exit 2 ;;
+esac
+
+# Focused monitor's connector name, e.g. eDP-1 or DVI-I-1.
+name="$(hyprctl monitors | awk '/^Monitor /{m=$2} /^[[:space:]]*focused: yes/{print m; exit}')"
+
+if [[ -z "$name" || "$name" == eDP-* ]]; then
+  exec brightnessctl -e4 -n2 set "${STEP}%${sign}"
+fi
+
+ddc="$(readlink -f /sys/class/drm/card*-"$name"/ddc 2>/dev/null | head -n1)"
+bus="${ddc##*/i2c-}"
+if [[ -z "$ddc" || ! "$bus" =~ ^[0-9]+$ ]]; then
+  echo "una-brightness: no DDC bus for $name" >&2
+  exit 1
+fi
+
+# A DDC/CI write takes a few hundred ms. Drop key repeats that arrive while
+# one is still running instead of queueing them up.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/una-brightness.lock"
+flock -n 9 || exit 0
+ddcutil --bus "$bus" --noverify setvcp 10 "$sign" "$STEP"
