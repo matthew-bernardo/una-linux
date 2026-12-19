@@ -1,0 +1,10 @@
+// Installed by una to /etc/polkit-1/rules.d/.
+//
+// Lets automatic-timezoned, running as {{ una_user }}, change the system
+// timezone without a password prompt. Only the timezone: not the clock.
+polkit.addRule(function(action, subject) {
+  if (action.id == "org.freedesktop.timedate1.set-timezone"
+      && subject.user == "{{ una_user }}") {
+    return polkit.Result.YES;
+  }
+});

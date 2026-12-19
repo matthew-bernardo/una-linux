@@ -1,0 +1,18 @@
+[Unit]
+Description=Set the system timezone from the location (GeoClue)
+Documentation=https://github.com/maxbrunet/automatic-timezoned
+# GeoClue finds the location from nearby Wi-Fi networks; the daemon maps it
+# to a timezone offline and sets it through timedated. Needs the agent, the
+# /etc/geoclue/conf.d entry and the polkit rule una installs.
+Wants=una-geoclue-agent.service
+After=una-geoclue-agent.service
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.cargo/bin/automatic-timezoned
+# GeoClue rejects the client until the agent has registered; retry.
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=graphical-session.target

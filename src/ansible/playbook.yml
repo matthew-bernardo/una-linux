@@ -154,6 +154,67 @@
         enabled: true
         state: restarted
 
+    # Automatic timezone: GeoClue finds the location from nearby Wi-Fi
+    # networks, automatic-timezoned maps it to a timezone and sets it.
+    - name: Install automatic timezone dependencies
+      tags: [hyprland]
+      become: true
+      ansible.builtin.dnf:
+        name: geoclue2
+        state: present
+
+    - name: Allow automatic-timezoned in GeoClue
+      tags: [hyprland]
+      become: true
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../configs/geoclue/90-una-automatic-timezoned.conf"
+        dest: /etc/geoclue/conf.d/90-una-automatic-timezoned.conf
+        mode: "0644"
+
+    - name: Allow the user to set the timezone without a password
+      tags: [hyprland]
+      become: true
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../configs/geoclue/50-una-timezone.rules.j2"
+        dest: /etc/polkit-1/rules.d/50-una-timezone.rules
+        mode: "0644"
+      vars:
+        una_user: "{{ ansible_facts['user_id'] }}"
+
+    # Rust comes with the wayle step, which runs after hyprland: tagged for
+    # both so a fresh install builds it there.
+    - name: Install automatic-timezoned
+      tags: [hyprland, wayle]
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_facts['user_dir'] }}/.cargo/bin/cargo"
+          - install
+          - --locked
+          - automatic-timezoned
+        creates: "{{ ansible_facts['user_dir'] }}/.cargo/bin/automatic-timezoned"
+        # Skipped until rustup has put cargo there.
+        removes: "{{ ansible_facts['user_dir'] }}/.cargo/bin/cargo"
+
+    - name: Copy automatic timezone user units
+      tags: [hyprland]
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../configs/systemd/user/{{ item }}"
+        dest: "{{ ansible_facts['user_dir'] }}/.config/systemd/user/{{ item }}"
+      loop:
+        - una-geoclue-agent.service
+        - automatic-timezoned.service
+
+    - name: Enable automatic timezone user units
+      tags: [hyprland, wayle]
+      ansible.builtin.systemd:
+        scope: user
+        daemon_reload: true
+        name: "{{ item }}"
+        enabled: true
+      loop:
+        - una-geoclue-agent.service
+        - automatic-timezoned.service
+
     - name: Copy kitty config and themes
       tags: [hyprland]
       ansible.builtin.copy:
