@@ -19,6 +19,7 @@ local fileManager = "yazi"
 local menu = "wofi --show drun"
 local runAliases = os.getenv("HOME") .. "/.config/una/bin/run_aliases.sh"
 local startPanel = os.getenv("HOME") .. "/.config/una/bin/start_panel"
+local functionsFile = os.getenv("HOME") .. "/.una/functions.sh"
 local browser = "chromium-browser"
 local mainMod = "SUPER"
 
@@ -222,6 +223,8 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(startPanel .. " restart"))
+-- Open the selected repo in Pi (zsh function in ~/.una/functions.sh)
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("zsh -c 'source \"" .. functionsFile .. "\" && open_in_pi'"))
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("hyprlock"))
 
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))

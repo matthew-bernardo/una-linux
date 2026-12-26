@@ -91,6 +91,60 @@ ide() {
   open_in_ide "$path"
 }
 
+# Uses Wofi to prompt the user to pick a repo, then echoes instead of opening.
+# Mirrors ide()'s picker behavior exactly.
+open_in_pi() {
+  set -o pipefail
+
+  # Folders to search
+  local roots=("$HOME/personal_code" "$HOME/stacksync" "$HOME/.una")
+
+  # Parallel arrays: names[] for display, paths[] for full paths
+  local -a names=()
+  local -a paths=()
+
+  # Build the arrays
+  for root in "${roots[@]}"; do
+    [[ -d "$root" ]] || continue
+    # Find top-level git repos under each root (adjust depths if needed)
+    while IFS= read -r -d '' gitdir; do
+      local repo name
+      repo="${gitdir%/.git}"          # strip trailing /.git
+      name="${repo#$root/}"           # relative label
+      names+=("$name")
+      paths+=("$repo")
+    done < <(find "$root" -mindepth 2 -maxdepth 4 -type d -name .git -print0)
+  done
+
+  # No repos found
+  ((${#names[@]})) || { echo "No repos found under ${roots[*]}"; return 1; }
+
+  # Let Wofi pick from names[]
+  local choice
+  choice="$(printf '%s\n' "${names[@]}" \
+           | wofi --dmenu --prompt 'Open repo in Pi' --matching fuzzy --allow-markup)" || return 1
+
+  # Cancelled
+  [[ -n "$choice" ]] || return 0
+
+  # Find index of the chosen name
+  local idx=-1
+  for i in "${!names[@]}"; do
+    if [[ "${names[i]}" == "$choice" ]]; then
+      idx="$i"
+      break
+    fi
+  done
+  (( idx >= 0 )) || { echo "Selection not found."; return 1; }
+
+  # Map to path via index
+  local path="${paths[idx]}"
+  [[ -d "$path" ]] || { echo "Selected path not found: $path"; return 1; }
+
+  # Open the repo root in Pi in a new Kitty window
+  kitty --detach --directory "$path" pi
+}
+
 notify() {
   # Usage: notify "Title" "Message" [timeout_ms]
   local title="${1:-Notification}"
@@ -211,4 +265,18 @@ toggleTerminalTheme() {
     fi
 
     pkill -USR1 kitty
+}
+
+weiter() {
+    case "$1" in
+        up)
+            ssh matthew@nixos 'cd ~/personal_code/weiter/scripts && ./run.sh --background'
+            ;;
+        down)
+            ssh matthew@nixos 'cd ~/personal_code/weiter/scripts && ./stop.sh'
+            ;;
+        *)
+            echo "Usage: weiter {up|down}"
+            ;;
+    esac
 }
