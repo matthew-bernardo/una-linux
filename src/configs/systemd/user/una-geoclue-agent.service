@@ -3,8 +3,10 @@ Description=GeoClue agent (authorizes location requests)
 Documentation=file:///etc/xdg/autostart/geoclue-demo-agent.desktop
 # GNOME ships its own agent; Hyprland doesn't run XDG autostart, so start
 # geoclue's demo agent here. Without an agent GeoClue refuses every client.
+# No After=graphical-session.target: the target is ordered after the units it
+# wants, and automatic-timezoned is ordered after this one, so that would be
+# a cycle and systemd drops automatic-timezoned at login.
 PartOf=graphical-session.target
-After=graphical-session.target
 
 [Service]
 ExecStart=/usr/libexec/geoclue-2.0/demos/agent
